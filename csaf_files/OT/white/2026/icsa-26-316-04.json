@@ -19,7 +19,7 @@
     "notes": [
       {
         "category": "summary",
-        "text": "Palo Alto Networks has published [1] information on a vulnerability in PAN-OS related to the Node2Shell vulnerability. This advisory lists the related Siemens Industrial products affected by this vulnerability.\n\nCustomers are advised to consult and implement the workarounds provided in Palo Alto Networks' upstream security notifications.\n\n[1] https://security.paloaltonetworks.com/CVE-2026-111497",
+        "text": "Palo Alto Networks has published [1] information on a vulnerability in PAN-OS related to the Brotli vulnerability. This advisory lists the related Siemens Industrial products affected by this vulnerability.  \n\nCustomers are advised to consult and implement the workarounds provided in Palo Alto Networks' upstream security notifications.\n\n[1] https://security.paloaltonetworks.com/CVE-2026-111497",
         "title": "Summary"
       },
       {
@@ -112,12 +112,12 @@
     "references": [
       {
         "category": "self",
-        "summary": "SSA-898633: Node2Shell Vulnerability in Palo Alto Networks PAN-OS on RUGGEDCOM APE1808 Devices - CSAF Version",
+        "summary": "SSA-898633: Brotli Vulnerability in Palo Alto Networks PAN-OS on RUGGEDCOM APE1808 Devices - CSAF Version",
         "url": "https://cert-portal.siemens.com/productcert/csaf/ssa-898633.json"
       },
       {
         "category": "self",
-        "summary": "SSA-898633: Node2Shell Vulnerability in Palo Alto Networks PAN-OS on RUGGEDCOM APE1808 Devices - HTML Version",
+        "summary": "SSA-898633: Brotli Vulnerability in Palo Alto Networks PAN-OS on RUGGEDCOM APE1808 Devices - HTML Version",
         "url": "https://cert-portal.siemens.com/productcert/html/ssa-898633.html"
       },
       {
@@ -163,9 +163,9 @@
     ],
     "title": "Siemens RUGGEDCOM APE1808",
     "tracking": {
-      "current_release_date": "2026-11-12T07:00:00.000000Z",
+      "current_release_date": "2026-12-08T07:00:00.000000Z",
       "generator": {
-        "date": "2026-11-10T20:27:25.765297Z",
+        "date": "2026-12-02T21:18:54.480871Z",
         "engine": {
           "name": "CISA CSAF Generator",
           "version": "1.5.0"
@@ -182,13 +182,25 @@
         },
         {
           "date": "2026-11-12T07:00:00.000000Z",
-          "legacy_version": "CISA Republication",
+          "legacy_version": "Additional Release 1",
           "number": "2",
-          "summary": "Initial CISA Republication of Siemens ProductCERT SSA-898633 advisory"
+          "summary": "CISA Republication - Initial CISA Republication of Siemens ProductCERT SSA-898633 advisory"
+        },
+        {
+          "date": "2026-11-27T00:00:00.000000Z",
+          "legacy_version": "Additional Release 2",
+          "number": "3",
+          "summary": "Changed \"Node2Shell Vulnerability\" to \"Brotli Vulnerability\"; added Mitigation; clarified version details"
+        },
+        {
+          "date": "2026-12-08T07:00:00.000000Z",
+          "legacy_version": "Latest Updated CISA Republication",
+          "number": "4",
+          "summary": "CISA Republication update based on Siemens ProductCERT SSA-898633 advisory"
         }
       ],
       "status": "final",
-      "version": "2"
+      "version": "4"
     }
   },
   "product_tree": {
@@ -199,10 +211,24 @@
             "branches": [
               {
                 "category": "product_version_range",
+                "name": "vers:intdot/>=11.2.10|<11.2.10.17",
+                "product": {
+                  "name": "Palo Alto Networks PAN-OS VM-Series >= V11.2.10 < V11.2.10-h17 with Brotli inspection & TLS/SSL decryption enabled",
+                  "product_id": "CSAFPID-0001"
+                }
+              }
+            ],
+            "category": "product_name",
+            "name": "Palo Alto Networks PAN-OS VM-Series"
+          },
+          {
+            "branches": [
+              {
+                "category": "product_version_range",
                 "name": "vers:all/*",
                 "product": {
-                  "name": "RUGGEDCOM APE1808 with Palo Alto Networks PAN-OS",
-                  "product_id": "CSAFPID-0001"
+                  "name": "RUGGEDCOM APE1808",
+                  "product_id": "CSAFPID-0002"
                 }
               }
             ],
@@ -212,6 +238,17 @@
         ],
         "category": "vendor",
         "name": "Siemens"
+      }
+    ],
+    "relationships": [
+      {
+        "category": "installed_on",
+        "full_product_name": {
+          "name": "Palo Alto Networks PAN-OS VM-Series installed on RUGGEDCOM APE1808",
+          "product_id": "CSAFPID-0003"
+        },
+        "product_reference": "CSAFPID-0001",
+        "relates_to_product_reference": "CSAFPID-0002"
       }
     ]
   },
@@ -225,13 +262,13 @@
       "notes": [
         {
           "category": "description",
-          "text": "A buffer overflow vulnerability in the Brotli decoder (c/dec/decode.c) in Google Brotli versions 1.0.3 through 1.2.0 on all platforms allows a remote unauthenticated attacker to corrupt adjacent decoder state memory, disclose sensitive memory contents, cause a denial of service, or potentially execute arbitrary code using a crafted Brotli-compressed stream.\r\n\r\n\r\n\r\n\r\n\r\nUsers need to update any Brotli libraries or binaries between 1.0.3 through 1.2.0 to the latest available version: 1.0.10 or 1.1.1 or 1.2.1.",
+          "text": "A buffer overflow vulnerability in the Brotli decoder (c/dec/decode.c) in Google Brotli versions 1.0.3 through 1.2.0 on all platforms allows a remote unauthenticated attacker to corrupt adjacent decoder state memory, disclose sensitive memory contents, cause a denial of service, or potentially execute arbitrary code using a crafted Brotli-compressed stream.",
           "title": "CVE Description"
         }
       ],
       "product_status": {
         "known_affected": [
-          "CSAFPID-0001"
+          "CSAFPID-0003"
         ]
       },
       "references": [
@@ -253,10 +290,17 @@
       ],
       "remediations": [
         {
-          "category": "vendor_fix",
-          "details": "Upgrade to corresponding available PAN-OS version. Contact customer support to receive additional patch and update information.",
+          "category": "mitigation",
+          "details": "set system setting brotli-encoding disable (CLI, 11.2.4+), or clear Allow Brotli Encoding under Device &gt; Setup &gt; Content-ID and commit (web UI, 12.1.2+)",
           "product_ids": [
-            "CSAFPID-0001"
+            "CSAFPID-0003"
+          ]
+        },
+        {
+          "category": "vendor_fix",
+          "details": "Contact customer support to receive additional patch and update information.",
+          "product_ids": [
+            "CSAFPID-0003"
           ]
         }
       ],
@@ -269,7 +313,7 @@
             "version": "3.1"
           },
           "products": [
-            "CSAFPID-0001"
+            "CSAFPID-0003"
           ]
         }
       ],
