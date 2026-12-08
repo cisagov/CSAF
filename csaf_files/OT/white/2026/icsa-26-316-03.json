@@ -19,7 +19,7 @@
     "notes": [
       {
         "category": "summary",
-        "text": "Siemens is currently assessing the impact of Node2Shell (CVE-2026-111497) on Industrial Edge. Please check your Industrial Edge Management (IEM) setup:   \n\n- No Management Applications installed: No action is required. Although the affected Brotli library is included in the IEM software stack, the affected functionality is not used or exposed. The same applies to IEDK.\n- Management Applications installed: Follow the specific mitigations until a fix is available.\n- Device Applications installed: Follow the specific mitigations until a fix is available.\n\nFor Siemens-managed services, Industrial Edge Hub and Industrial Edge Management Cloud, appropriate Firewall/WAF protection has already been implemented.\n\nSiemens has released new versions for several affected products and recommends to update to the latest versions. Siemens is preparing further fixes and recommends specific mitigations for products where fixes are not or not yet available.",
+        "text": "Siemens is currently assessing the impact of Node2Shell (CVE-2026-111497) on Industrial Edge. Please check your Industrial Edge Management (IEM) setup:   \n\n- No Management Applications installed: No action is required. Although the affected Brotli library is included in the IEM software stack, the affected functionality is not used or exposed. The same applies to IEDK.\n- Management Applications installed: Follow the specific mitigations until a fix is available.\n\nFor Siemens-managed services, Industrial Edge Hub and Industrial Edge Management Cloud, appropriate Firewall/WAF protection has already been implemented.\n\nSiemens has released new versions for several affected products and recommends to update to the latest versions. Siemens is preparing further fixes and recommends specific mitigations for products where fixes are not or not yet available.",
         "title": "Summary"
       },
       {
@@ -163,9 +163,9 @@
     ],
     "title": "Siemens Industrial Edge Management",
     "tracking": {
-      "current_release_date": "2026-11-12T07:00:00.000000Z",
+      "current_release_date": "2026-12-08T07:00:00.000000Z",
       "generator": {
-        "date": "2026-11-10T20:27:24.902046Z",
+        "date": "2026-12-02T21:18:53.616634Z",
         "engine": {
           "name": "CISA CSAF Generator",
           "version": "1.5.0"
@@ -188,13 +188,25 @@
         },
         {
           "date": "2026-11-12T07:00:00.000000Z",
-          "legacy_version": "CISA Republication",
+          "legacy_version": "Additional Release 2",
           "number": "3",
-          "summary": "Initial CISA Republication of Siemens ProductCERT SSA-443410 advisory"
+          "summary": "CISA Republication - Initial CISA Republication of Siemens ProductCERT SSA-443410 advisory"
+        },
+        {
+          "date": "2026-11-27T00:00:00.000000Z",
+          "legacy_version": "Additional Release 3",
+          "number": "4",
+          "summary": "Added fix for Common Configurator on Device (CC on Edge); adjusted summary"
+        },
+        {
+          "date": "2026-12-08T07:00:00.000000Z",
+          "legacy_version": "Latest Updated CISA Republication",
+          "number": "5",
+          "summary": "CISA Republication update based on Siemens ProductCERT SSA-443410 advisory"
         }
       ],
       "status": "final",
-      "version": "3"
+      "version": "5"
     }
   },
   "product_tree": {
@@ -233,9 +245,9 @@
             "branches": [
               {
                 "category": "product_version_range",
-                "name": "vers:all/*",
+                "name": "vers:intdot/<2.7.2",
                 "product": {
-                  "name": "Common Configurator on Device (CC on Edge)",
+                  "name": "Common Configurator on Device (CC on Edge) < V2.7.2",
                   "product_id": "CSAFPID-0003"
                 }
               }
@@ -357,7 +369,7 @@
       "notes": [
         {
           "category": "description",
-          "text": "A buffer overflow vulnerability in the Brotli decoder (c/dec/decode.c) in Google Brotli versions 1.0.3 through 1.2.0 on all platforms allows a remote unauthenticated attacker to corrupt adjacent decoder state memory, disclose sensitive memory contents, cause a denial of service, or potentially execute arbitrary code using a crafted Brotli-compressed stream.\r\n\r\n\r\n\r\n\r\n\r\nUsers need to update any Brotli libraries or binaries between 1.0.3 through 1.2.0 to the latest available version: 1.0.10 or 1.1.1 or 1.2.1.",
+          "text": "A buffer overflow vulnerability in the Brotli decoder (c/dec/decode.c) in Google Brotli versions 1.0.3 through 1.2.0 on all platforms allows a remote unauthenticated attacker to corrupt adjacent decoder state memory, disclose sensitive memory contents, cause a denial of service, or potentially execute arbitrary code using a crafted Brotli-compressed stream.",
           "title": "CVE Description"
         }
       ],
@@ -395,13 +407,6 @@
       "remediations": [
         {
           "category": "mitigation",
-          "details": "Stop Common Configurator on Device (CC on Edge) until a fix is available",
-          "product_ids": [
-            "CSAFPID-0003"
-          ]
-        },
-        {
-          "category": "mitigation",
           "details": "Uninstall all Management Applications and protect your IEM instance with a Firewall/WAF until a fix is available",
           "product_ids": [
             "CSAFPID-0002"
@@ -411,8 +416,7 @@
           "category": "none_available",
           "details": "Currently no fix is available",
           "product_ids": [
-            "CSAFPID-0002",
-            "CSAFPID-0003"
+            "CSAFPID-0002"
           ]
         },
         {
@@ -442,6 +446,14 @@
           "product_ids": [
             "CSAFPID-0007"
           ]
+        },
+        {
+          "category": "vendor_fix",
+          "details": "Update to V2.7.2 or later version",
+          "product_ids": [
+            "CSAFPID-0003"
+          ],
+          "url": "https://iehub.eu1.edge.siemens.cloud/"
         },
         {
           "category": "vendor_fix",
