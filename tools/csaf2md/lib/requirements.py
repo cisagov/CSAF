@@ -186,6 +186,7 @@ def __meets_minimum_requirements(csaf:dict,validation:bool=False)->tuple[bool,li
                             valid = False
                             errors.append('\"vulnerabilities\"['+str(vuln_index)+']: Empty Score.')
                         elif not "cvss_v3" in sco.keys():
+                            valid = False
                             errors.append('\"vulnerabilities\"['+str(vuln_index)+']: Missing CVSSv3 score.')
 
             else: # CSAF 2.1
@@ -209,6 +210,7 @@ def __meets_minimum_requirements(csaf:dict,validation:bool=False)->tuple[bool,li
                         elif "cvss_v3" in sco.get("content",{}).keys():
                             v3_exists = True
                     if not v3_exists:
+                        valid = False
                         errors.append('\"vulnerabilities\"['+str(vuln_index)+']: Missing CVSSv3 score.')
             # Check for Vulnerability Description (notes)
             if not vuln.get("notes", []):
