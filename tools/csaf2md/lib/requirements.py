@@ -1,5 +1,6 @@
 import os
 import json
+import re
 from lib.product_helper import checkTreeGenerations
 def __getSectors()->list[str]:
     '''Get Sectors
@@ -104,6 +105,7 @@ def __meets_minimum_requirements(csaf:dict,validation:bool=False)->tuple[bool,li
                 has_sectors = False
                 sectors_correct = True
                 sector_list = __getSectors()
+                sector_pattern = "|".join(re.escape(sector) for sector in sector_list)
                 sector_index = 0
                 for note_index, note in enumerate(csaf.get("document",{}).get("notes",[])):
                     if note.get("title","") == "Advisory Summary" and note.get("category","") == "summary":
@@ -115,8 +117,8 @@ def __meets_minimum_requirements(csaf:dict,validation:bool=False)->tuple[bool,li
                     if note.get("title","") == "Critical infrastructure sectors" and note.get("category","") == "other":
                         sector_index = note_index
                         has_sectors = True
-                        adv_sectors = [item.strip() for item in note.get("text","").split(',')]
-                        if any(item not in sector_list for item in adv_sectors):
+                        adv_sectors = note.get("text","").strip()
+                        if not re.fullmatch(rf"(?:{sector_pattern})(?:\s*,\s*(?:{sector_pattern}))*", adv_sectors):
                             sectors_correct = False
 
                 if not has_adv_summary:
@@ -133,7 +135,7 @@ def __meets_minimum_requirements(csaf:dict,validation:bool=False)->tuple[bool,li
                     errors.append('\"document\"->\"notes\"[]: Is missing a note with title \"Critical infrastructure sectors\" and category \"other\".')
                 if not sectors_correct:
                     valid = False
-                    errors.append(f'\"document\"->\"notes\"[{sector_index}]: The sector list contains "{list(set(adv_sectors) - set(sector_list))}" which is not in CISA\'s critical infrastructure sectors.')
+                    errors.append(f'\"document\"->\"notes\"[{sector_index}]: The sector list "{adv_sectors}" contains an unrecognized or empty sector.')
     # Check for Product Tree
     if not csaf.get("product_tree", {}):
         valid = False
