@@ -154,10 +154,13 @@ def __meets_minimum_requirements(csaf:dict,validation:bool=False)->tuple[bool,li
                 pid_details = dict(reversed(list(pid_details.items())))
 
                 if not list(pid_details.keys())[0] == "vendor":
+                    valid = False
                     errors.append(f"\"product_tree\"->\"branches\"->PID: {pid} is missing \"vendor\" as its first branch generation.")
                 if not(list(pid_details.keys())[-1] == "product_version" or list(pid_details.keys())[-1] == "product_version_range"):
+                    valid = False
                     errors.append(f"\"product_tree\"->\"branches\"->PID: {pid} is missing \"product_version\" or \"product_version_range\" as its final branch generation.")
                 if not "product_name" in pid_details.keys():
+                    valid = False
                     errors.append(f"\"product_tree\"->\"branches\"->PID: {pid} is missing a \"product_name\" branch.")
         if errors:
             valid = False
@@ -186,6 +189,7 @@ def __meets_minimum_requirements(csaf:dict,validation:bool=False)->tuple[bool,li
                             valid = False
                             errors.append('\"vulnerabilities\"['+str(vuln_index)+']: Empty Score.')
                         elif not "cvss_v3" in sco.keys():
+                            valid = False
                             errors.append('\"vulnerabilities\"['+str(vuln_index)+']: Missing CVSSv3 score.')
 
             else: # CSAF 2.1
@@ -209,6 +213,7 @@ def __meets_minimum_requirements(csaf:dict,validation:bool=False)->tuple[bool,li
                         elif "cvss_v3" in sco.get("content",{}).keys():
                             v3_exists = True
                     if not v3_exists:
+                        valid = False
                         errors.append('\"vulnerabilities\"['+str(vuln_index)+']: Missing CVSSv3 score.')
             # Check for Vulnerability Description (notes)
             if not vuln.get("notes", []):
