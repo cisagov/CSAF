@@ -1,0 +1,826 @@
+{
+  "document": {
+    "acknowledgments": [
+      {
+        "organization": "Schneider Electric CPCERT",
+        "summary": "reported this vulnerability to CISA."
+      }
+    ],
+    "category": "csaf_security_advisory",
+    "csaf_version": "2.0",
+    "distribution": {
+      "text": "Disclosure is not limited",
+      "tlp": {
+        "label": "WHITE",
+        "url": "https://www.cisa.gov/news-events/news/traffic-light-protocol-tlp-definitions-and-usage"
+      }
+    },
+    "lang": "en-US",
+    "notes": [
+      {
+        "category": "general",
+        "text": "To help ensure alignment with industry cybersecurity best practices, we strongly recommend following the guidance outlined in the [Recommended Cybersecurity Best Practices](https://www.se.com/ww/en/download/document/7EN52-0390/) document.",
+        "title": "General Security Recommendations"
+      },
+      {
+        "category": "general",
+        "text": "This document summarizes the identified vulnerability or vulnerabilities and the recommended mitigation actions. For additional information or help protecting your installation, contact your local Schneider Electric representative or Schneider Electric Industrial Cybersecurity Services: https://www.se.com/ww/en/work/solutions/cybersecurity/. \n\nVulnerability & Incident Center: https://www.se.com/ww/en/about-us/cybersecurity/vulnerability-incident-center/",
+        "title": "For More Information"
+      },
+      {
+        "category": "legal_disclaimer",
+        "text": "This notification document, the information contained herein, and any materials linked from it (collectively, this “Notification”) are intended to help provide an overview of the identified situation and suggested mitigation actions, remediation, fix, and/or general security recommendations and is provided on an “as-is” basis without warranty or guarantee of any kind. Schneider Electric disclaims all warranties relating to this Notification, either express or implied, including warranties of merchantability or fitness for a particular purpose. Schneider Electric makes no warranty that the Notification will resolve the identified situation. In no event shall Schneider Electric be liable for any damages or losses whatsoever in connection with this Notification, including direct, indirect, incidental, consequential, loss of business profits or special damages, even if Schneider Electric has been advised of the possibility of such damages. Your use of this Notification is at your own risk, and you are solely liable for any damages to your systems or assets or other losses that may result from your use of this Notification. Schneider Electric reserves the right to update or change this Notification at any time and in its sole discretion.",
+        "title": "LEGAL DISCLAIMER"
+      },
+      {
+        "category": "general",
+        "text": "Schneider's purpose is to create Impact by empowering all to make the most of our energy and resources, bridging progress and sustainability for all. Our mission is to be the trusted partner in Sustainability and Efficiency. We are a global industrial technology leader bringing world-leading expertise in electrification, automation and digitization to smart industries, resilient infrastructure, future-proof data centers, intelligent buildings, and intuitive homes. Anchored by our deep domain expertise, we provide integrated end-to-end lifecycle AI enabled Industrial IoT solutions with connected products, automation, software and services, delivering digital twins to enable profitable growth for our customers. We are a people company with an ecosystem of 150,000 colleagues and more than a million partners operating in over 100 countries to ensure proximity to our customers and stakeholders. We embrace diversity and inclusion in everything we do, guided by our meaningful purpose of a sustainable future for all.   www.se.com ",
+        "title": "About Schneider Electric"
+      },
+      {
+        "category": "summary",
+        "text": "Schneider Electric is aware of a critical vulnerability, commonly referred to as Node2Shell, Brotli2Shell, HTTP2Shell,\nor Broccoli2Shell, affecting the Google Brotli decompression library. This vulnerability impacts several third-party\nsoftware components, including Node.js and Microsoft .NET, used in Schneider Electric products.\nSuccessful exploitation of this vulnerability could allow an unauthenticated attacker to cause a denial of service,\ndisclose sensitive information, or potentially execute arbitrary code. This could result in disruption of normal system\noperations, reduced product availability, or compromise of affected systems.\nSchneider Electric has identified potentially affected products and is providing remediation and mitigation guidance to\nhelp customers reduce their exposure.",
+        "title": "Overview"
+      },
+      {
+        "category": "other",
+        "text": "Use appropriate patch-management procedures when applying these patches. Back-up systems and test the patches in a development environment or offline infrastructure before deployment. Contact Schneider Electric's Customer Care Center for assistance with patch removal."
+      },
+      {
+        "category": "legal_disclaimer",
+        "text": "This product is provided subject to this Notification (https://www.cisa.gov/notification) and this Privacy & Use policy (https://www.cisa.gov/privacy-policy).",
+        "title": "Legal Notice and Terms of Use"
+      },
+      {
+        "category": "other",
+        "text": "This ICSA is a verbatim republication of Schneider Electric CPCERT SEVD-2026-342-01 from a direct conversion of the vendor's Common Security Advisory Framework (CSAF) advisory. This is republished to CISA's website as a means of increasing visibility and is provided \"as-is\" for informational purposes only. CISA is not responsible for the editorial or technical accuracy of republished advisories and provides no warranties of any kind regarding any information contained within this advisory.  Further, CISA does not endorse any commercial product or service.  Please contact Schneider Electric CPCERT directly for any questions regarding this advisory.",
+        "title": "Advisory Conversion Disclaimer"
+      },
+      {
+        "category": "general",
+        "text": "CISA recommends users take defensive measures to minimize the exploitation risk of this vulnerability.",
+        "title": "Recommended Practices"
+      },
+      {
+        "category": "general",
+        "text": "Minimize network exposure for all control system devices and/or systems, and ensure they are not accessible from the internet.",
+        "title": "Recommended Practices"
+      },
+      {
+        "category": "general",
+        "text": "Locate control system networks and remote devices behind firewalls and isolate them from business networks.",
+        "title": "Recommended Practices"
+      },
+      {
+        "category": "general",
+        "text": "When remote access is required, use more secure methods, such as Virtual Private Networks (VPNs), recognizing VPNs may have vulnerabilities and should be updated to the most recent version available. Also recognize VPN is only as secure as its connected devices.",
+        "title": "Recommended Practices"
+      },
+      {
+        "category": "general",
+        "text": "CISA reminds organizations to perform proper impact analysis and risk assessment prior to deploying defensive measures.",
+        "title": "Recommended Practices"
+      },
+      {
+        "category": "general",
+        "text": "CISA also provides a section for control systems security recommended practices on the ICS webpage on cisa.gov. Several CISA products detailing cyber defense best practices are available for reading and download, including Improving Industrial Control Systems Cybersecurity with Defense-in-Depth Strategies.",
+        "title": "Recommended Practices"
+      },
+      {
+        "category": "general",
+        "text": "CISA encourages organizations to implement recommended cybersecurity strategies for proactive defense of ICS assets. Additional mitigation guidance and recommended practices are publicly available on the ICS webpage at cisa.gov in the technical information paper, ICS-TIP-12-146-01B--Targeted Cyber Intrusion Detection and Mitigation Strategies.",
+        "title": "Recommended Practices"
+      },
+      {
+        "category": "general",
+        "text": "Organizations observing suspected malicious activity should follow established internal procedures and report findings to CISA for tracking and correlation against other incidents.",
+        "title": "Recommended Practices"
+      },
+      {
+        "category": "other",
+        "text": "Energy, Critical Manufacturing, Commercial Facilities",
+        "title": "Critical infrastructure sectors"
+      },
+      {
+        "category": "other",
+        "text": "Worldwide",
+        "title": "Countries/areas deployed"
+      },
+      {
+        "category": "other",
+        "text": "France",
+        "title": "Company headquarters location"
+      }
+    ],
+    "publisher": {
+      "category": "other",
+      "contact_details": "central@cisa.dhs.gov",
+      "name": "CISA",
+      "namespace": "https://www.cisa.gov/"
+    },
+    "references": [
+      {
+        "category": "self",
+        "summary": "Third-Party Google Brotli Decoder vulnerability on Multiple Products - SEVD-2026-342-01 CSAF Version",
+        "url": "https://download.schneider-electric.com/files?p_Doc_Ref=SEVD-2026-342-01&p_enDocType=Security+and+Safety+Notice&p_File_Name=sevd-2026-342-01.json"
+      },
+      {
+        "category": "self",
+        "summary": "Third-Party Google Brotli Decoder vulnerability on Multiple Products - SEVD-2026-342-01 PDF Version",
+        "url": "https://download.schneider-electric.com/files?p_Doc_Ref=SEVD-2026-342-01&p_enDocType=Security+and+Safety+Notice&p_File_Name=SEVD-2026-342-01.pdf"
+      },
+      {
+        "category": "external",
+        "summary": "Recommended Cybersecurity Best Practices",
+        "url": "https://www.se.com/ww/en/download/document/7EN52-0390/"
+      },
+      {
+        "category": "external",
+        "summary": "CVE.org - CVE-2026-111497",
+        "url": "https://www.cve.org/CVERecord?id=CVE-2026-111497"
+      },
+      {
+        "category": "self",
+        "summary": "ICS Advisory ICSA-26-349-03 JSON",
+        "url": "https://raw.githubusercontent.com/cisagov/CSAF/develop/csaf_files/OT/white/2026/icsa-26-349-03.json"
+      },
+      {
+        "category": "self",
+        "summary": "ICS Advisory ICSA-26-349-03 - Web Version",
+        "url": "https://www.cisa.gov/news-events/ics-advisories/icsa-26-349-03"
+      },
+      {
+        "category": "external",
+        "summary": "Recommended Practices",
+        "url": "https://www.cisa.gov/news-events/ics-alerts/ics-alert-10-301-01"
+      },
+      {
+        "category": "external",
+        "summary": "Recommended Practices",
+        "url": "https://www.cisa.gov/resources-tools/resources/ics-recommended-practices"
+      },
+      {
+        "category": "external",
+        "summary": "Recommended Practices",
+        "url": "https://www.cisa.gov/topics/industrial-control-systems"
+      },
+      {
+        "category": "external",
+        "summary": "Recommended Practices",
+        "url": "https://www.cisa.gov/sites/default/files/recommended_practices/NCCIC_ICS-CERT_Defense_in_Depth_2016_S508C.pdf"
+      },
+      {
+        "category": "external",
+        "summary": "Recommended Practices",
+        "url": "https://www.cisa.gov/sites/default/files/publications/Cybersecurity_Best_Practices_for_Industrial_Control_Systems.pdf"
+      },
+      {
+        "category": "external",
+        "summary": "Recommended Practices",
+        "url": "https://www.cisa.gov/news-events/news/targeted-cyber-intrusion-detection-and-mitigation-strategies-update-b"
+      }
+    ],
+    "title": "Schneider Electric Google Brotli Decoder",
+    "tracking": {
+      "current_release_date": "2026-12-15T07:00:00.000000Z",
+      "generator": {
+        "date": "2026-12-09T17:08:40.518401Z",
+        "engine": {
+          "name": "CISA CSAF Generator",
+          "version": "1.5.0"
+        }
+      },
+      "id": "ICSA-26-349-03",
+      "initial_release_date": "2026-12-08T08:00:00.000000Z",
+      "revision_history": [
+        {
+          "date": "2026-12-08T08:00:00.000000Z",
+          "legacy_version": "Initial",
+          "number": "1",
+          "summary": "Original Release "
+        },
+        {
+          "date": "2026-12-15T07:00:00.000000Z",
+          "legacy_version": "CISA Republication",
+          "number": "2",
+          "summary": "Initial CISA Republication of Schneider Electric CPCERT SEVD-2026-342-01 advisory"
+        }
+      ],
+      "status": "final",
+      "version": "2"
+    }
+  },
+  "product_tree": {
+    "branches": [
+      {
+        "branches": [
+          {
+            "branches": [
+              {
+                "category": "product_version",
+                "name": "vers:intdot/25.1|26.1",
+                "product": {
+                  "name": "CIPOptimize Versions 25.1 and 26.1",
+                  "product_id": "CSAFPID-0001"
+                }
+              }
+            ],
+            "category": "product_name",
+            "name": "CIPOptimize"
+          },
+          {
+            "branches": [
+              {
+                "category": "product_version_range",
+                "name": "vers:all/*",
+                "product": {
+                  "name": "Easy Modicon M310 All versions",
+                  "product_id": "CSAFPID-0002"
+                }
+              }
+            ],
+            "category": "product_name",
+            "name": "Easy Modicon M310"
+          },
+          {
+            "branches": [
+              {
+                "category": "product_version_range",
+                "name": "vers:all/*",
+                "product": {
+                  "name": "Modicon Device Manager All versions",
+                  "product_id": "CSAFPID-0003"
+                }
+              }
+            ],
+            "category": "product_name",
+            "name": "Modicon Device Manager"
+          },
+          {
+            "branches": [
+              {
+                "category": "product_version_range",
+                "name": "vers:all/*",
+                "product": {
+                  "name": "EcoStruxure™ Automation Expert Platform All versions",
+                  "product_id": "CSAFPID-0004"
+                }
+              }
+            ],
+            "category": "product_name",
+            "name": "EcoStruxure™ Automation Expert Platform"
+          },
+          {
+            "branches": [
+              {
+                "category": "product_version_range",
+                "name": "vers:all/*",
+                "product": {
+                  "name": "EcoStruxure™ Automation Expert All versions",
+                  "product_id": "CSAFPID-0005"
+                }
+              }
+            ],
+            "category": "product_name",
+            "name": "EcoStruxure™ Automation Expert"
+          },
+          {
+            "branches": [
+              {
+                "category": "product_version_range",
+                "name": "vers:all/*",
+                "product": {
+                  "name": "EcoStruxure™ Machine Expert All versions",
+                  "product_id": "CSAFPID-0006"
+                }
+              }
+            ],
+            "category": "product_name",
+            "name": "EcoStruxure™ Machine Expert"
+          },
+          {
+            "branches": [
+              {
+                "category": "product_version_range",
+                "name": "vers:intdot/<5.1.0.0",
+                "product": {
+                  "name": "EcoSUI WebHMI Versions prior to 5.1.0.0",
+                  "product_id": "CSAFPID-0007"
+                }
+              },
+              {
+                "category": "product_version",
+                "name": "5.1.0.0",
+                "product": {
+                  "name": "EcoSUI WebHMI Version 5.1.0.0",
+                  "product_id": "CSAFPID-0008"
+                }
+              }
+            ],
+            "category": "product_name",
+            "name": "EcoSUI WebHMI"
+          },
+          {
+            "branches": [
+              {
+                "category": "product_version_range",
+                "name": "vers:all/*",
+                "product": {
+                  "name": "Cybersecurity Application Platform  All Versions",
+                  "product_id": "CSAFPID-0009"
+                }
+              }
+            ],
+            "category": "product_name",
+            "name": "Cybersecurity Application Platform"
+          },
+          {
+            "branches": [
+              {
+                "category": "product_version_range",
+                "name": "vers:intdot/>=9.70",
+                "product": {
+                  "name": "Plant iT version 9.70 and later",
+                  "product_id": "CSAFPID-0010"
+                }
+              }
+            ],
+            "category": "product_name",
+            "name": "Plant iT"
+          },
+          {
+            "branches": [
+              {
+                "category": "product_version_range",
+                "name": "vers:intdot/>=9.70",
+                "product": {
+                  "name": "Plant Integrate iT version 9.70 and later",
+                  "product_id": "CSAFPID-0011"
+                }
+              }
+            ],
+            "category": "product_name",
+            "name": "Plant Integrate iT"
+          },
+          {
+            "branches": [
+              {
+                "category": "product_version_range",
+                "name": "vers:intdot/>=4.0",
+                "product": {
+                  "name": "Plant iT LMS version 4.0 and later",
+                  "product_id": "CSAFPID-0012"
+                }
+              }
+            ],
+            "category": "product_name",
+            "name": "Plant iT LMS"
+          },
+          {
+            "branches": [
+              {
+                "category": "product_version_range",
+                "name": "vers:all/*",
+                "product": {
+                  "name": "PowerLogic Engineering Suite (PLES) All versions",
+                  "product_id": "CSAFPID-0013"
+                }
+              }
+            ],
+            "category": "product_name",
+            "name": "PowerLogic Engineering Suite (PLES)"
+          },
+          {
+            "branches": [
+              {
+                "category": "product_version_range",
+                "name": "vers:all/*",
+                "product": {
+                  "name": "Pro-face GP6000 Advanced  All versions",
+                  "product_id": "CSAFPID-0014"
+                }
+              }
+            ],
+            "category": "product_name",
+            "name": "Pro-face GP6000 Advanced "
+          },
+          {
+            "branches": [
+              {
+                "category": "product_version_range",
+                "name": "vers:intdot/>=5.02.100",
+                "product": {
+                  "name": "Pro-face GP-Pro EX V5.02.100 and later",
+                  "product_id": "CSAFPID-0015"
+                }
+              }
+            ],
+            "category": "product_name",
+            "name": "Pro-face GP-Pro EX"
+          },
+          {
+            "branches": [
+              {
+                "category": "product_version_range",
+                "name": "vers:all/*",
+                "product": {
+                  "name": "Pro-face PSA6000/ Harmony PSA6  All versions",
+                  "product_id": "CSAFPID-0016"
+                }
+              }
+            ],
+            "category": "product_name",
+            "name": "Pro-face PSA6000/ Harmony PSA6"
+          },
+          {
+            "branches": [
+              {
+                "category": "product_version",
+                "name": "Only_Windows_11",
+                "product": {
+                  "name": "Pro-face PS6000 / Harmony P6  Only Windows 11",
+                  "product_id": "CSAFPID-0017"
+                }
+              }
+            ],
+            "category": "product_name",
+            "name": "Pro-face PS6000 / Harmony P6 "
+          },
+          {
+            "branches": [
+              {
+                "category": "product_version_range",
+                "name": "vers:all/*",
+                "product": {
+                  "name": "Pro-face GPW6000/ Harmony GTW6 All versions",
+                  "product_id": "CSAFPID-0018"
+                }
+              }
+            ],
+            "category": "product_name",
+            "name": "Pro-face GPW6000/ Harmony GTW6"
+          },
+          {
+            "branches": [
+              {
+                "category": "product_version_range",
+                "name": "vers:all/*",
+                "product": {
+                  "name": "Pro-face STW6000 / Harmony STW6 All versions",
+                  "product_id": "CSAFPID-0019"
+                }
+              }
+            ],
+            "category": "product_name",
+            "name": "Pro-face STW6000 / Harmony STW6"
+          },
+          {
+            "branches": [
+              {
+                "category": "product_version_range",
+                "name": "vers:all/*",
+                "product": {
+                  "name": "EcoStruxure Charging Configuration Tool All version",
+                  "product_id": "CSAFPID-0020"
+                }
+              }
+            ],
+            "category": "product_name",
+            "name": "EcoStruxure Charging Configuration Tool"
+          },
+          {
+            "branches": [
+              {
+                "category": "product_version_range",
+                "name": "vers:all/*",
+                "product": {
+                  "name": "SpaceLogic Advanced Display All Versions",
+                  "product_id": "CSAFPID-0021"
+                }
+              }
+            ],
+            "category": "product_name",
+            "name": "SpaceLogic Advanced Display"
+          }
+        ],
+        "category": "vendor",
+        "name": "Schneider Electric"
+      }
+    ]
+  },
+  "vulnerabilities": [
+    {
+      "acknowledgments": [
+        {
+          "names": [
+            "Internally Found"
+          ]
+        }
+      ],
+      "cve": "CVE-2026-111497",
+      "cwe": {
+        "id": "CWE-787",
+        "name": "Out-of-bounds Write"
+      },
+      "notes": [
+        {
+          "category": "description",
+          "text": "A CWE-787: Out-of-bounds Write vulnerability in the Brotli decoder (c/dec/decode.c) in Google Brotli versions 1.0.3 through 1.2.0 on all platforms allows a remote unauthenticated attacker to corrupt adjacent decoder state memory, disclose sensitive memory contents, cause a denial of service, or potentially execute arbitrary code using a crafted Brotli-compressed stream. Additional information about CVE-2026-111497 can be found here: https://www.cve.org/CVERecord?id=CVE-2026-111497",
+          "title": "CVE Description"
+        },
+        {
+          "category": "details",
+          "text": "CVSS v4.0 Base Score 9.2 | Critical | [CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N](https://www.first.org/cvss/calculator/4.0#CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N)",
+          "title": "CVSS 4.0 Score"
+        }
+      ],
+      "product_status": {
+        "fixed": [
+          "CSAFPID-0008"
+        ],
+        "known_affected": [
+          "CSAFPID-0001",
+          "CSAFPID-0002",
+          "CSAFPID-0003",
+          "CSAFPID-0004",
+          "CSAFPID-0005",
+          "CSAFPID-0006",
+          "CSAFPID-0007",
+          "CSAFPID-0009",
+          "CSAFPID-0010",
+          "CSAFPID-0011",
+          "CSAFPID-0012",
+          "CSAFPID-0013",
+          "CSAFPID-0014",
+          "CSAFPID-0015",
+          "CSAFPID-0016",
+          "CSAFPID-0017",
+          "CSAFPID-0018",
+          "CSAFPID-0019",
+          "CSAFPID-0020",
+          "CSAFPID-0021"
+        ]
+      },
+      "references": [
+        {
+          "category": "external",
+          "summary": "www.cve.org",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2026-111497"
+        },
+        {
+          "category": "external",
+          "summary": "cwe.mitre.org",
+          "url": "https://cwe.mitre.org/data/definitions/787.html"
+        },
+        {
+          "category": "external",
+          "summary": "www.first.org",
+          "url": "https://www.first.org/cvss/calculator/3.1#CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+        }
+      ],
+      "remediations": [
+        {
+          "category": "mitigation",
+          "details": "Remediation for this vulnerability is planned for future versions of CIPOptimize. This document will be updated when remediation becomes available. \n\nIn the meantime, ensure the following mitigations are implemented to reduce the risk of exploitation: \n\n•\tApply network segmentation and appropriate access controls to engineering workstations so that connectivity is restricted to authorized users and trusted systems.  ",
+          "product_ids": [
+            "CSAFPID-0001"
+          ],
+          "restart_required": {
+            "category": "none"
+          }
+        },
+        {
+          "category": "mitigation",
+          "details": "Remediation for this vulnerability is planned for future versions of Easy Modicon M310. This document will be updated when remediation becomes available. \n\nIn the meantime, ensure the following mitigations are implemented to reduce the risk of exploitation: \n\n•\tApply network segmentation and appropriate access controls to the device so that connectivity is restricted to authorized users and trusted systems. ",
+          "product_ids": [
+            "CSAFPID-0002"
+          ],
+          "restart_required": {
+            "category": "none"
+          }
+        },
+        {
+          "category": "mitigation",
+          "details": "Remediation for this vulnerability is planned for future versions of Modicon Device Manager. This document will be updated when remediation becomes available. \n\nIn the meantime, ensure the following mitigations are implemented to reduce the risk of exploitation: \n\n•\tApply network segmentation and appropriate access controls to engineering workstations so that connectivity is restricted to authorized users and trusted systems. ",
+          "product_ids": [
+            "CSAFPID-0003"
+          ],
+          "restart_required": {
+            "category": "none"
+          }
+        },
+        {
+          "category": "mitigation",
+          "details": "Remediation for this vulnerability is planned for future versions of EcoStruxure™ Automation Expert Platform. This document will be updated when remediation becomes available.  \r\n\r\n \r\n\r\nIn the meantime, ensure the following mitigations are implemented to reduce the risk of exploitation:  \r\n\r\n \r\n\r\nApply network segmentation and appropriate access controls to engineering workstations so that connectivity is restricted to authorized users and trusted systems. ",
+          "product_ids": [
+            "CSAFPID-0004"
+          ],
+          "restart_required": {
+            "category": "none"
+          }
+        },
+        {
+          "category": "mitigation",
+          "details": "Remediation for this vulnerability is planned for future versions of EcoStruxure™ Automation Expert. This document will be updated when remediation becomes available.  \r\n\r\n \r\n\r\nIn the meantime, ensure the following mitigations are implemented to reduce the risk of exploitation:  \r\n\r\nApply network segmentation and appropriate access controls to engineering workstations so that connectivity is restricted to authorized users and trusted systems.  ",
+          "product_ids": [
+            "CSAFPID-0005"
+          ],
+          "restart_required": {
+            "category": "none"
+          }
+        },
+        {
+          "category": "mitigation",
+          "details": "Remediation for this vulnerability is planned for future versions of EcoStruxure™ Machine Expert. This document will be updated when remediation becomes available.  \r\n\r\nIn the meantime, ensure the following mitigations are implemented to reduce the risk of exploitation:  \r\nUpdate to the latest version of EcoStruxure™ Machine Expert v2.6.1 which is integrating authentication through Windows identity \r\n\r\nProperly configure the active directory or your local windows accounts of the engineering station where EcoStruxure™ Machine Expert is used \r\n\r\nApply network segmentation and appropriate access controls to engineering workstations so that connectivity is restricted to authorized users and trusted systems.",
+          "product_ids": [
+            "CSAFPID-0006"
+          ],
+          "restart_required": {
+            "category": "none"
+          }
+        },
+        {
+          "category": "vendor_fix",
+          "details": "Version 5.1.0.0 of EcoSUI WebHMI includes a fix for this vulnerability and is available by contacting customer support. \r\n\r\nReboot not required.",
+          "product_ids": [
+            "CSAFPID-0007"
+          ],
+          "restart_required": {
+            "category": "none"
+          }
+        },
+        {
+          "category": "mitigation",
+          "details": "Remediation for this vulnerability is planned for future versions of Cybersecurity Application Platform (CAP). This document will be updated when remediation becomes available.  \r\n\r\n \r\n\r\nIn the meantime, ensure the following mitigations are implemented to reduce the risk of exploitation:  \r\n\r\nRestrict exposure to untrusted networks and limit access to affected services using network segmentation, firewalls, or allowlisting. \r\nMonitor affected applications for abnormal behaviour, including unexpected crashes, application instability, or unusual process activity.",
+          "product_ids": [
+            "CSAFPID-0009"
+          ],
+          "restart_required": {
+            "category": "none"
+          }
+        },
+        {
+          "category": "mitigation",
+          "details": "Remediation for this vulnerability is planned for future versions of Plant iT. This document will be updated when remediation becomes available. \n\nIn the meantime, ensure the following mitigations are implemented to reduce the risk of exploitation: \n\nApply network segmentation and appropriate access controls to engineering workstations so that connectivity is restricted to authorized users and trusted systems. ",
+          "product_ids": [
+            "CSAFPID-0010"
+          ],
+          "restart_required": {
+            "category": "none"
+          }
+        },
+        {
+          "category": "mitigation",
+          "details": "Remediation for this vulnerability is planned for future versions of Plant Integrate iT. This document will be updated when remediation becomes available. \n\nIn the meantime, ensure the following mitigations are implemented to reduce the risk of exploitation: \n\nApply network segmentation and appropriate access controls to engineering workstations so that connectivity is restricted to authorized users and trusted systems.  ",
+          "product_ids": [
+            "CSAFPID-0011"
+          ],
+          "restart_required": {
+            "category": "none"
+          }
+        },
+        {
+          "category": "mitigation",
+          "details": "Remediation for this vulnerability is planned for future versions of Plant iT LMS. This document will be updated when remediation becomes available. \n\nIn the meantime, ensure the following mitigations are implemented to reduce the risk of exploitation: \n\nApply network segmentation and appropriate access controls to engineering workstations so that connectivity is restricted to authorized users and trusted systems. ",
+          "product_ids": [
+            "CSAFPID-0012"
+          ],
+          "restart_required": {
+            "category": "none"
+          }
+        },
+        {
+          "category": "mitigation",
+          "details": "Remediation for this vulnerability is planned for future versions of PowerLogic Engineering Suite (PLES). This document will be updated when remediation becomes available. \r\nIn the meantime, ensure the following mitigations are implemented to reduce the risk of exploitation: \r\n\r\n  \r\n\r\nRestrict exposure to untrusted networks and limit access to affected services using network segmentation, firewalls, or allowlisting. \r\n\r\nMonitor affected applications for abnormal behavior, including unexpected crashes, application instability, or unusual process activity. ",
+          "product_ids": [
+            "CSAFPID-0013"
+          ],
+          "restart_required": {
+            "category": "none"
+          }
+        },
+        {
+          "category": "mitigation",
+          "details": "Remediation for this vulnerability is planned for future versions of Pro-face GP6000 Advanced. This document will be updated when remediation becomes available. \n\nIn the meantime, ensure the following mitigations are implemented to reduce the risk of exploitation:\n \n•\tRestrict HMI web-server access to trusted OT/management networks\n•\tRestrict browser clients to connect only to a predefined set of trusted servers, IP addresses, or domains.\n•\tUse HTTPS servers and verify the server certificates\n•\tDo not expose HMI devices to internet\n•\tPerform TLS certificate/hostname validation to ensure trusted webservers are being configured\nRemediation for this vulnerability is planned for future versions of Pro-face GP6000 Advanced. This document will be updated when remediation becomes available.  \n\n \n\nIn the meantime, ensure the following mitigations are implemented to reduce the risk of exploitation: \n\n  \n\nRestrict HMI web-server access to trusted OT/management networks \n\nRestrict browser clients to connect only to a predefined set of trusted servers, IP addresses, or domains. \n\nUse HTTPS servers and verify the server certificates \n\nDo not expose HMI devices to internet \n\nPerform TLS certificate/hostname validation to ensure trusted webservers are being configured",
+          "product_ids": [
+            "CSAFPID-0014"
+          ],
+          "restart_required": {
+            "category": "none"
+          }
+        },
+        {
+          "category": "mitigation",
+          "details": "Remediation for this vulnerability is planned for future versions of Pro-face GP-Pro EX. This document will be updated when remediation becomes available. \n\nIn the meantime, ensure the following mitigations are implemented to reduce the risk of exploitation:\n\n•\tRestrict browser clients to connect only to a predefined set of trusted servers, IP addresses, or domains.\n•\tUse HTTPS servers and verify the server certificates\n•\tDo not expose HMI devices to internet\n•\tPerform TLS certificate/hostname validation to ensure trusted webservers are being configured\n \n\nRemediation for this vulnerability is planned for future versions of Pro-face GP-Pro EX. This document will be updated when remediation becomes available.  \n\n \n\nIn the meantime, ensure the following mitigations are implemented to reduce the risk of exploitation: \n\n \n\nRestrict browser clients to connect only to a predefined set of trusted servers, IP addresses, or domains. \n\nUse HTTPS servers and verify the server certificates \n\nDo not expose HMI devices to internet \n\nPerform TLS certificate/hostname validation to ensure trusted webservers are being configured ",
+          "product_ids": [
+            "CSAFPID-0015"
+          ],
+          "restart_required": {
+            "category": "none"
+          }
+        },
+        {
+          "category": "vendor_fix",
+          "details": "Microsoft includes a fix for this vulnerability and can be downloaded here: \r\n\r\nhttps://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-111497 \r\n\r\nCustomers should update to the latest version of .NET ",
+          "product_ids": [
+            "CSAFPID-0016"
+          ],
+          "restart_required": {
+            "category": "none"
+          }
+        },
+        {
+          "category": "vendor_fix",
+          "details": "Microsoft includes a fix for this vulnerability and can be downloaded here: \r\n\r\nhttps://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-111497 \r\n\r\nCustomers should update to the latest version of .NET ",
+          "product_ids": [
+            "CSAFPID-0017"
+          ],
+          "restart_required": {
+            "category": "none"
+          }
+        },
+        {
+          "category": "mitigation",
+          "details": "Remediation for this vulnerability is planned for future versions of Pro-face GPW6000/ Harmony GTW6 . This document will be updated when remediation becomes available. \n\nIn the meantime, ensure the following mitigations are implemented to reduce the risk of exploitation:\n\n•\tRestrict HMI web-server access to trusted OT/management networks\n•\tRestrict browser clients to connect only to a predefined set of trusted servers, IP addresses, or domains.\n•\tUse HTTPS servers and verify the server certificates\n•\tDo not expose HMI devices to internet\nPerform TLS certificate/hostname validation to ensure trusted webservers are being configured \n\nRemediation for this vulnerability is planned for future versions of Pro-face GPW6000/ Harmony GTW6 . This document will be updated when remediation becomes available.  \n\n \n\nIn the meantime, ensure the following mitigations are implemented to reduce the risk of exploitation: \n\n \n\nRestrict HMI web-server access to trusted OT/management networks \n\nRestrict browser clients to connect only to a predefined set of trusted servers, IP addresses, or domains. \n\nUse HTTPS servers and verify the server certificates \n\nDo not expose HMI devices to internet \n\nPerform TLS certificate/hostname validation to ensure trusted webservers are being configured ",
+          "product_ids": [
+            "CSAFPID-0018"
+          ],
+          "restart_required": {
+            "category": "none"
+          }
+        },
+        {
+          "category": "mitigation",
+          "details": "Remediation for this vulnerability is planned for future versions of Pro-face STW6000 / Harmony STW6. This document will be updated when remediation becomes available. \n\nIn the meantime, ensure the following mitigations are implemented to reduce the risk of exploitation:\n\n•\tRestrict browser clients to connect only to a predefined set of trusted servers, IP addresses, or domains.\n•\tDo not expose HMI devices to internet\n•\tPerform TLS certificate/hostname validation to ensure trusted webservers are being configured\n \n\nRemediation for this vulnerability is planned for future versions of Pro-face STW6000 / Harmony STW6. This document will be updated when remediation becomes available.  \n\n \n\nIn the meantime, ensure the following mitigations are implemented to reduce the risk of exploitation: \n\n \n\nRestrict browser clients to connect only to a predefined set of trusted servers, IP addresses, or domains. \n\nUse HTTPS servers and verify the server certificates\nDo not expose HMI devices to internet \n\nPerform TLS certificate/hostname validation to ensure trusted webservers are being configured ",
+          "product_ids": [
+            "CSAFPID-0019"
+          ],
+          "restart_required": {
+            "category": "none"
+          }
+        },
+        {
+          "category": "mitigation",
+          "details": "Remediation for this vulnerability is planned for future versions of EcoStruxure Charging Configuration Tool. This document will be updated when remediation becomes available. \n\nUntil a remediation is available, customers should continue to restrict physical access to the computer on which the ECCT is installed.",
+          "product_ids": [
+            "CSAFPID-0020"
+          ],
+          "restart_required": {
+            "category": "none"
+          }
+        },
+        {
+          "category": "mitigation",
+          "details": "Remediation for this vulnerability is planned for a future version of SpaceLogic™ Advanced Display v3 (ADv3). This document will be updated when remediation becomes available. \r\n\r\n  \r\n\r\nWhile CVE‑2026‑111497 carries a Critical base rating, the ADv3 deployment architecture limits network exposure. Exploitation for ADv3 requires physical access to the device, reducing the practical risk in this deployment context. \r\n\r\n  \r\n\r\nUntil remediation is available, customers should continue to restrict physical access to the server and connected AD v3 device to authorized personnel. ",
+          "product_ids": [
+            "CSAFPID-0021"
+          ],
+          "restart_required": {
+            "category": "none"
+          }
+        }
+      ],
+      "scores": [
+        {
+          "cvss_v3": {
+            "attackComplexity": "LOW",
+            "attackVector": "NETWORK",
+            "availabilityImpact": "HIGH",
+            "baseScore": 9.8,
+            "baseSeverity": "CRITICAL",
+            "confidentialityImpact": "HIGH",
+            "integrityImpact": "HIGH",
+            "privilegesRequired": "NONE",
+            "scope": "UNCHANGED",
+            "userInteraction": "NONE",
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+            "version": "3.1"
+          },
+          "products": [
+            "CSAFPID-0001",
+            "CSAFPID-0002",
+            "CSAFPID-0003",
+            "CSAFPID-0004",
+            "CSAFPID-0005",
+            "CSAFPID-0006",
+            "CSAFPID-0007",
+            "CSAFPID-0009",
+            "CSAFPID-0010",
+            "CSAFPID-0011",
+            "CSAFPID-0012",
+            "CSAFPID-0013",
+            "CSAFPID-0014",
+            "CSAFPID-0015",
+            "CSAFPID-0016",
+            "CSAFPID-0017",
+            "CSAFPID-0018",
+            "CSAFPID-0019",
+            "CSAFPID-0020",
+            "CSAFPID-0021"
+          ]
+        }
+      ],
+      "title": "CVE-2026-111497"
+    }
+  ]
+}

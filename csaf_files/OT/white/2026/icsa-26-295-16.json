@@ -49,7 +49,7 @@
       },
       {
         "category": "general",
-        "text": "CISA recommends users take defensive measures to minimize the exploitation risk of this vulnerability.",
+        "text": "CISA recommends users take defensive measures to minimize the exploitation risk of these vulnerabilities.",
         "title": "Recommended Practices"
       },
       {
@@ -122,12 +122,12 @@
       },
       {
         "category": "self",
-        "summary": "ICS Advisory icsa-26-295-16 JSON",
+        "summary": "ICS Advisory ICSA-26-295-16 JSON",
         "url": "https://raw.githubusercontent.com/cisagov/CSAF/develop/csaf_files/OT/white/2026/icsa-26-295-16.json"
       },
       {
         "category": "self",
-        "summary": "ICS Advisory icsa-26-295-16 - Web Version",
+        "summary": "ICS Advisory ICSA-26-295-16 - Web Version",
         "url": "https://www.cisa.gov/news-events/ics-advisories/icsa-26-295-16"
       },
       {
@@ -163,9 +163,9 @@
     ],
     "title": "Siemens SIMATIC S7-1500 TM MFP",
     "tracking": {
-      "current_release_date": "2026-10-22T06:00:00.000000Z",
+      "current_release_date": "2026-12-15T07:00:00.000000Z",
       "generator": {
-        "date": "2026-10-20T15:18:25.843168Z",
+        "date": "2026-12-09T17:08:32.677563Z",
         "engine": {
           "name": "CISA CSAF Generator",
           "version": "1.5.0"
@@ -182,13 +182,25 @@
         },
         {
           "date": "2026-10-22T06:00:00.000000Z",
-          "legacy_version": "CISA Republication",
+          "legacy_version": "Additional Release 1",
           "number": "2",
-          "summary": "Initial CISA Republication of Siemens ProductCERT SSA-784472 advisory"
+          "summary": "CISA Republication - Initial CISA Republication of Siemens ProductCERT SSA-784472 advisory"
+        },
+        {
+          "date": "2026-12-08T00:00:00.000000Z",
+          "legacy_version": "Additional Release 2",
+          "number": "3",
+          "summary": "Added CVE-2026-99362"
+        },
+        {
+          "date": "2026-12-15T07:00:00.000000Z",
+          "legacy_version": "Latest Updated CISA Republication",
+          "number": "4",
+          "summary": "CISA Republication update based on Siemens ProductCERT SSA-784472 advisory"
         }
       ],
       "status": "final",
-      "version": "2"
+      "version": "4"
     }
   },
   "product_tree": {
@@ -7306,7 +7318,7 @@
       "notes": [
         {
           "category": "description",
-          "text": "In the Linux kernel, the following vulnerability has been resolved:\n\nwifi: brcmfmac: fix use-after-free when rescheduling brcmf_btcoex_info work\n\nThe brcmf_btcoex_detach() only shuts down the btcoex timer, if the\nflag timer_on is false. However, the brcmf_btcoex_timerfunc(), which\nruns as timer handler, sets timer_on to false. This creates critical\nrace conditions:\n\n1.If brcmf_btcoex_detach() is called while brcmf_btcoex_timerfunc()\nis executing, it may observe timer_on as false and skip the call to\ntimer_shutdown_sync().\n\n2.The brcmf_btcoex_timerfunc() may then reschedule the brcmf_btcoex_info\nworker after the cancel_work_sync() has been executed, resulting in\nuse-after-free bugs.\n\nThe use-after-free bugs occur in two distinct scenarios, depending on\nthe timing of when the brcmf_btcoex_info struct is freed relative to\nthe execution of its worker thread.\n\nScenario 1: Freed before the worker is scheduled\n\nThe brcmf_btcoex_info is deallocated before the worker is scheduled.\nA race condition can occur when schedule_work(&bt_local->work) is\ncalled after the target memory has been freed. The sequence of events\nis detailed below:\n\nCPU0                           | CPU1\nbrcmf_btcoex_detach            | brcmf_btcoex_timerfunc\n                               |   bt_local->timer_on = false;\n  if (cfg->btcoex->timer_on)   |\n    ...                        |\n  cancel_work_sync();          |\n  ...                          |\n  kfree(cfg->btcoex); // FREE  |\n                               |   schedule_work(&bt_local->work); // USE\n\nScenario 2: Freed after the worker is scheduled\n\nThe brcmf_btcoex_info is freed after the worker has been scheduled\nbut before or during its execution. In this case, statements within\nthe brcmf_btcoex_handler() \u2014 such as the container_of macro and\nsubsequent dereferences of the brcmf_btcoex_info object will cause\na use-after-free access. The following timeline illustrates this\nscenario:\n\nCPU0                            | CPU1\nbrcmf_btcoex_detach             | brcmf_btcoex_timerfunc\n                                |   bt_local->timer_on = false;\n  if (cfg->btcoex->timer_on)    |\n    ...                         |\n  cancel_work_sync();           |\n  ...                           |   schedule_work(); // Reschedule\n                                |\n  kfree(cfg->btcoex); // FREE   |   brcmf_btcoex_handler() // Worker\n  /*                            |     btci = container_of(....); // USE\n   The kfree() above could      |     ...\n   also occur at any point      |     btci-> // USE\n   during the worker's execution|\n   */                           |\n\nTo resolve the race conditions, drop the conditional check and call\ntimer_shutdown_sync() directly. It can deactivate the timer reliably,\nregardless of its current state. Once stopped, the timer_on state is\nthen set to false.",
+          "text": "In the Linux kernel, the following vulnerability has been resolved:\n\nwifi: brcmfmac: fix use-after-free when rescheduling brcmf_btcoex_info work\n\nThe brcmf_btcoex_detach() only shuts down the btcoex timer, if the\nflag timer_on is false. However, the brcmf_btcoex_timerfunc(), which\nruns as timer handler, sets timer_on to false. This creates critical\nrace conditions:\n\n1.If brcmf_btcoex_detach() is called while brcmf_btcoex_timerfunc()\nis executing, it may observe timer_on as false and skip the call to\ntimer_shutdown_sync().\n\n2.The brcmf_btcoex_timerfunc() may then reschedule the brcmf_btcoex_info\nworker after the cancel_work_sync() has been executed, resulting in\nuse-after-free bugs.\n\nThe use-after-free bugs occur in two distinct scenarios, depending on\nthe timing of when the brcmf_btcoex_info struct is freed relative to\nthe execution of its worker thread.\n\nScenario 1: Freed before the worker is scheduled\n\nThe brcmf_btcoex_info is deallocated before the worker is scheduled.\nA race condition can occur when schedule_work(&bt_local->work) is\ncalled after the target memory has been freed. The sequence of events\nis detailed below:\n\nCPU0                           | CPU1\nbrcmf_btcoex_detach            | brcmf_btcoex_timerfunc\n                               |   bt_local->timer_on = false;\n  if (cfg->btcoex->timer_on)   |\n    ...                        |\n  cancel_work_sync();          |\n  ...                          |\n  kfree(cfg->btcoex); // FREE  |\n                               |   schedule_work(&bt_local->work); // USE\n\nScenario 2: Freed after the worker is scheduled\n\nThe brcmf_btcoex_info is freed after the worker has been scheduled\nbut before or during its execution. In this case, statements within\nthe brcmf_btcoex_handler() — such as the container_of macro and\nsubsequent dereferences of the brcmf_btcoex_info object will cause\na use-after-free access. The following timeline illustrates this\nscenario:\n\nCPU0                            | CPU1\nbrcmf_btcoex_detach             | brcmf_btcoex_timerfunc\n                                |   bt_local->timer_on = false;\n  if (cfg->btcoex->timer_on)    |\n    ...                         |\n  cancel_work_sync();           |\n  ...                           |   schedule_work(); // Reschedule\n                                |\n  kfree(cfg->btcoex); // FREE   |   brcmf_btcoex_handler() // Worker\n  /*                            |     btci = container_of(....); // USE\n   The kfree() above could      |     ...\n   also occur at any point      |     btci-> // USE\n   during the worker's execution|\n   */                           |\n\nTo resolve the race conditions, drop the conditional check and call\ntimer_shutdown_sync() directly. It can deactivate the timer reliably,\nregardless of its current state. Once stopped, the timer_on state is\nthen set to false.",
           "title": "CVE Description"
         }
       ],
@@ -7738,8 +7750,8 @@
     {
       "cve": "CVE-2026-23066",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-362",
+        "name": "Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition')"
       },
       "notes": [
         {
@@ -7762,7 +7774,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/362.html"
         },
         {
           "category": "external",
@@ -8176,8 +8188,8 @@
     {
       "cve": "CVE-2026-23204",
       "cwe": {
-        "id": "CWE-1285",
-        "name": "Improper Validation of Specified Index, Position, or Offset in Input"
+        "id": "CWE-125",
+        "name": "Out-of-bounds Read"
       },
       "notes": [
         {
@@ -8200,7 +8212,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/1285.html"
+          "url": "https://cwe.mitre.org/data/definitions/125.html"
         },
         {
           "category": "external",
@@ -8614,8 +8626,8 @@
     {
       "cve": "CVE-2026-23271",
       "cwe": {
-        "id": "CWE-672",
-        "name": "Operation on a Resource after Expiration or Release"
+        "id": "CWE-362",
+        "name": "Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition')"
       },
       "notes": [
         {
@@ -8638,7 +8650,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/672.html"
+          "url": "https://cwe.mitre.org/data/definitions/362.html"
         },
         {
           "category": "external",
@@ -8687,8 +8699,8 @@
     {
       "cve": "CVE-2026-23272",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-416",
+        "name": "Use After Free"
       },
       "notes": [
         {
@@ -8711,7 +8723,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/416.html"
         },
         {
           "category": "external",
@@ -8760,8 +8772,8 @@
     {
       "cve": "CVE-2026-23273",
       "cwe": {
-        "id": "CWE-364",
-        "name": "Signal Handler Race Condition"
+        "id": "CWE-362",
+        "name": "Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition')"
       },
       "notes": [
         {
@@ -8784,7 +8796,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/364.html"
+          "url": "https://cwe.mitre.org/data/definitions/362.html"
         },
         {
           "category": "external",
@@ -8833,8 +8845,8 @@
     {
       "cve": "CVE-2026-23274",
       "cwe": {
-        "id": "CWE-908",
-        "name": "Use of Uninitialized Resource"
+        "id": "CWE-758",
+        "name": "Reliance on Undefined, Unspecified, or Implementation-Defined Behavior"
       },
       "notes": [
         {
@@ -8857,7 +8869,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/908.html"
+          "url": "https://cwe.mitre.org/data/definitions/758.html"
         },
         {
           "category": "external",
@@ -8979,8 +8991,8 @@
     {
       "cve": "CVE-2026-23278",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-416",
+        "name": "Use After Free"
       },
       "notes": [
         {
@@ -9003,7 +9015,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/416.html"
         },
         {
           "category": "external",
@@ -10001,8 +10013,8 @@
     {
       "cve": "CVE-2026-23317",
       "cwe": {
-        "id": "CWE-390",
-        "name": "Detection of Error Condition Without Action"
+        "id": "CWE-457",
+        "name": "Use of Uninitialized Variable"
       },
       "notes": [
         {
@@ -10025,7 +10037,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/390.html"
+          "url": "https://cwe.mitre.org/data/definitions/457.html"
         },
         {
           "category": "external",
@@ -10293,8 +10305,8 @@
     {
       "cve": "CVE-2026-23336",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-416",
+        "name": "Use After Free"
       },
       "notes": [
         {
@@ -10317,7 +10329,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/416.html"
         },
         {
           "category": "external",
@@ -10439,8 +10451,8 @@
     {
       "cve": "CVE-2026-23340",
       "cwe": {
-        "id": "CWE-364",
-        "name": "Signal Handler Race Condition"
+        "id": "CWE-362",
+        "name": "Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition')"
       },
       "notes": [
         {
@@ -10463,7 +10475,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/364.html"
+          "url": "https://cwe.mitre.org/data/definitions/362.html"
         },
         {
           "category": "external",
@@ -10585,8 +10597,8 @@
     {
       "cve": "CVE-2026-23351",
       "cwe": {
-        "id": "CWE-825",
-        "name": "Expired Pointer Dereference"
+        "id": "CWE-416",
+        "name": "Use After Free"
       },
       "notes": [
         {
@@ -10609,7 +10621,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/825.html"
+          "url": "https://cwe.mitre.org/data/definitions/416.html"
         },
         {
           "category": "external",
@@ -11826,8 +11838,8 @@
     {
       "cve": "CVE-2026-23391",
       "cwe": {
-        "id": "CWE-911",
-        "name": "Improper Update of Reference Count"
+        "id": "CWE-416",
+        "name": "Use After Free"
       },
       "notes": [
         {
@@ -11850,7 +11862,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/911.html"
+          "url": "https://cwe.mitre.org/data/definitions/416.html"
         },
         {
           "category": "external",
@@ -11899,8 +11911,8 @@
     {
       "cve": "CVE-2026-23392",
       "cwe": {
-        "id": "CWE-825",
-        "name": "Expired Pointer Dereference"
+        "id": "CWE-416",
+        "name": "Use After Free"
       },
       "notes": [
         {
@@ -11923,7 +11935,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/825.html"
+          "url": "https://cwe.mitre.org/data/definitions/416.html"
         },
         {
           "category": "external",
@@ -12270,7 +12282,7 @@
       "notes": [
         {
           "category": "description",
-          "text": "In the Linux kernel, the following vulnerability has been resolved:\n\nnf_tables: nft_dynset: fix possible stateful expression memleak in error path\n\nIf cloning the second stateful expression in the element via GFP_ATOMIC\nfails, then the first stateful expression remains in place without being\nreleased.\n\n \u00a0 unreferenced object (percpu) 0x607b97e9cab8 (size 16):\n \u00a0 \u00a0 comm \"softirq\", pid 0, jiffies 4294931867\n \u00a0 \u00a0 hex dump (first 16 bytes on cpu 3):\n \u00a0 \u00a0 \u00a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n \u00a0 \u00a0 backtrace (crc 0):\n \u00a0 \u00a0 \u00a0 pcpu_alloc_noprof+0x453/0xd80\n \u00a0 \u00a0 \u00a0 nft_counter_clone+0x9c/0x190 [nf_tables]\n \u00a0 \u00a0 \u00a0 nft_expr_clone+0x8f/0x1b0 [nf_tables]\n \u00a0 \u00a0 \u00a0 nft_dynset_new+0x2cb/0x5f0 [nf_tables]\n \u00a0 \u00a0 \u00a0 nft_rhash_update+0x236/0x11c0 [nf_tables]\n \u00a0 \u00a0 \u00a0 nft_dynset_eval+0x11f/0x670 [nf_tables]\n \u00a0 \u00a0 \u00a0 nft_do_chain+0x253/0x1700 [nf_tables]\n \u00a0 \u00a0 \u00a0 nft_do_chain_ipv4+0x18d/0x270 [nf_tables]\n \u00a0 \u00a0 \u00a0 nf_hook_slow+0xaa/0x1e0\n \u00a0 \u00a0 \u00a0 ip_local_deliver+0x209/0x330",
+          "text": "In the Linux kernel, the following vulnerability has been resolved:\n\nnf_tables: nft_dynset: fix possible stateful expression memleak in error path\n\nIf cloning the second stateful expression in the element via GFP_ATOMIC\nfails, then the first stateful expression remains in place without being\nreleased.\n\n   unreferenced object (percpu) 0x607b97e9cab8 (size 16):\n     comm \"softirq\", pid 0, jiffies 4294931867\n     hex dump (first 16 bytes on cpu 3):\n       00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n     backtrace (crc 0):\n       pcpu_alloc_noprof+0x453/0xd80\n       nft_counter_clone+0x9c/0x190 [nf_tables]\n       nft_expr_clone+0x8f/0x1b0 [nf_tables]\n       nft_dynset_new+0x2cb/0x5f0 [nf_tables]\n       nft_rhash_update+0x236/0x11c0 [nf_tables]\n       nft_dynset_eval+0x11f/0x670 [nf_tables]\n       nft_do_chain+0x253/0x1700 [nf_tables]\n       nft_do_chain_ipv4+0x18d/0x270 [nf_tables]\n       nf_hook_slow+0xaa/0x1e0\n       ip_local_deliver+0x209/0x330",
           "title": "CVE Description"
         }
       ],
@@ -12410,8 +12422,8 @@
     {
       "cve": "CVE-2026-23444",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-401",
+        "name": "Missing Release of Memory after Effective Lifetime"
       },
       "notes": [
         {
@@ -12434,7 +12446,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/401.html"
         },
         {
           "category": "external",
@@ -12483,8 +12495,8 @@
     {
       "cve": "CVE-2026-31407",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-125",
+        "name": "Out-of-bounds Read"
       },
       "notes": [
         {
@@ -12507,7 +12519,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/125.html"
         },
         {
           "category": "external",
@@ -12556,8 +12568,8 @@
     {
       "cve": "CVE-2026-31449",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-125",
+        "name": "Out-of-bounds Read"
       },
       "notes": [
         {
@@ -12580,7 +12592,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/125.html"
         },
         {
           "category": "external",
@@ -12702,8 +12714,8 @@
     {
       "cve": "CVE-2026-31488",
       "cwe": {
-        "id": "CWE-1288",
-        "name": "Improper Validation of Consistency within Input"
+        "id": "CWE-416",
+        "name": "Use After Free"
       },
       "notes": [
         {
@@ -12726,7 +12738,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/1288.html"
+          "url": "https://cwe.mitre.org/data/definitions/416.html"
         },
         {
           "category": "external",
@@ -12848,8 +12860,8 @@
     {
       "cve": "CVE-2026-31532",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-416",
+        "name": "Use After Free"
       },
       "notes": [
         {
@@ -12872,7 +12884,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/416.html"
         },
         {
           "category": "external",
@@ -13067,8 +13079,8 @@
     {
       "cve": "CVE-2026-31586",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-416",
+        "name": "Use After Free"
       },
       "notes": [
         {
@@ -13091,7 +13103,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/416.html"
         },
         {
           "category": "external",
@@ -13286,8 +13298,8 @@
     {
       "cve": "CVE-2026-31613",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-125",
+        "name": "Out-of-bounds Read"
       },
       "notes": [
         {
@@ -13310,7 +13322,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/125.html"
         },
         {
           "category": "external",
@@ -13724,8 +13736,8 @@
     {
       "cve": "CVE-2026-31630",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-121",
+        "name": "Stack-based Buffer Overflow"
       },
       "notes": [
         {
@@ -13748,7 +13760,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/121.html"
         },
         {
           "category": "external",
@@ -13797,8 +13809,8 @@
     {
       "cve": "CVE-2026-31637",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-754",
+        "name": "Improper Check for Unusual or Exceptional Conditions"
       },
       "notes": [
         {
@@ -13821,7 +13833,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/754.html"
         },
         {
           "category": "external",
@@ -13943,8 +13955,8 @@
     {
       "cve": "CVE-2026-31673",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-362",
+        "name": "Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition')"
       },
       "notes": [
         {
@@ -13967,7 +13979,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/362.html"
         },
         {
           "category": "external",
@@ -14016,8 +14028,8 @@
     {
       "cve": "CVE-2026-31676",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-362",
+        "name": "Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition')"
       },
       "notes": [
         {
@@ -14040,7 +14052,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/362.html"
         },
         {
           "category": "external",
@@ -14162,8 +14174,8 @@
     {
       "cve": "CVE-2026-31685",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-125",
+        "name": "Out-of-bounds Read"
       },
       "notes": [
         {
@@ -14186,7 +14198,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/125.html"
         },
         {
           "category": "external",
@@ -14381,8 +14393,8 @@
     {
       "cve": "CVE-2026-31697",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-125",
+        "name": "Out-of-bounds Read"
       },
       "notes": [
         {
@@ -14405,7 +14417,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/125.html"
         },
         {
           "category": "external",
@@ -14454,8 +14466,8 @@
     {
       "cve": "CVE-2026-31698",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-125",
+        "name": "Out-of-bounds Read"
       },
       "notes": [
         {
@@ -14478,7 +14490,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/125.html"
         },
         {
           "category": "external",
@@ -14527,8 +14539,8 @@
     {
       "cve": "CVE-2026-31699",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-125",
+        "name": "Out-of-bounds Read"
       },
       "notes": [
         {
@@ -14551,7 +14563,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/125.html"
         },
         {
           "category": "external",
@@ -14600,8 +14612,8 @@
     {
       "cve": "CVE-2026-31700",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-367",
+        "name": "Time-of-check Time-of-use (TOCTOU) Race Condition"
       },
       "notes": [
         {
@@ -14624,7 +14636,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/367.html"
         },
         {
           "category": "external",
@@ -14819,8 +14831,8 @@
     {
       "cve": "CVE-2026-31708",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-125",
+        "name": "Out-of-bounds Read"
       },
       "notes": [
         {
@@ -14843,7 +14855,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/125.html"
         },
         {
           "category": "external",
@@ -14892,8 +14904,8 @@
     {
       "cve": "CVE-2026-31709",
       "cwe": {
-        "id": "CWE-1288",
-        "name": "Improper Validation of Consistency within Input"
+        "id": "CWE-125",
+        "name": "Out-of-bounds Read"
       },
       "notes": [
         {
@@ -14916,7 +14928,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/1288.html"
+          "url": "https://cwe.mitre.org/data/definitions/125.html"
         },
         {
           "category": "external",
@@ -15184,8 +15196,8 @@
     {
       "cve": "CVE-2026-43071",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-125",
+        "name": "Out-of-bounds Read"
       },
       "notes": [
         {
@@ -15208,7 +15220,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/125.html"
         },
         {
           "category": "external",
@@ -15257,8 +15269,8 @@
     {
       "cve": "CVE-2026-43074",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-416",
+        "name": "Use After Free"
       },
       "notes": [
         {
@@ -15281,7 +15293,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/416.html"
         },
         {
           "category": "external",
@@ -15549,8 +15561,8 @@
     {
       "cve": "CVE-2026-43093",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-787",
+        "name": "Out-of-bounds Write"
       },
       "notes": [
         {
@@ -15573,7 +15585,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/787.html"
         },
         {
           "category": "external",
@@ -15768,8 +15780,8 @@
     {
       "cve": "CVE-2026-43110",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-129",
+        "name": "Improper Validation of Array Index"
       },
       "notes": [
         {
@@ -15792,7 +15804,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/129.html"
         },
         {
           "category": "external",
@@ -15841,8 +15853,8 @@
     {
       "cve": "CVE-2026-43111",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-362",
+        "name": "Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition')"
       },
       "notes": [
         {
@@ -15865,7 +15877,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/362.html"
         },
         {
           "category": "external",
@@ -16060,8 +16072,8 @@
     {
       "cve": "CVE-2026-43116",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-362",
+        "name": "Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition')"
       },
       "notes": [
         {
@@ -16084,7 +16096,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/362.html"
         },
         {
           "category": "external",
@@ -16133,8 +16145,8 @@
     {
       "cve": "CVE-2026-43117",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-476",
+        "name": "NULL Pointer Dereference"
       },
       "notes": [
         {
@@ -16157,7 +16169,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/476.html"
         },
         {
           "category": "external",
@@ -16206,8 +16218,8 @@
     {
       "cve": "CVE-2026-43303",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-457",
+        "name": "Use of Uninitialized Variable"
       },
       "notes": [
         {
@@ -16230,7 +16242,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/457.html"
         },
         {
           "category": "external",
@@ -16279,8 +16291,8 @@
     {
       "cve": "CVE-2026-43350",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-125",
+        "name": "Out-of-bounds Read"
       },
       "notes": [
         {
@@ -16303,7 +16315,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/125.html"
         },
         {
           "category": "external",
@@ -16498,8 +16510,8 @@
     {
       "cve": "CVE-2026-43493",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-390",
+        "name": "Detection of Error Condition Without Action"
       },
       "notes": [
         {
@@ -16522,7 +16534,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/390.html"
         },
         {
           "category": "external",
@@ -17447,8 +17459,8 @@
     {
       "cve": "CVE-2026-45843",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-126",
+        "name": "Buffer Over-read"
       },
       "notes": [
         {
@@ -17471,7 +17483,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/126.html"
         },
         {
           "category": "external",
@@ -17666,8 +17678,8 @@
     {
       "cve": "CVE-2026-45991",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-787",
+        "name": "Out-of-bounds Write"
       },
       "notes": [
         {
@@ -17690,7 +17702,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/787.html"
         },
         {
           "category": "external",
@@ -17885,8 +17897,8 @@
     {
       "cve": "CVE-2026-46015",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-408",
+        "name": "Incorrect Behavior Order: Early Amplification"
       },
       "notes": [
         {
@@ -17909,7 +17921,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/408.html"
         },
         {
           "category": "external",
@@ -18396,8 +18408,8 @@
     {
       "cve": "CVE-2026-46037",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-125",
+        "name": "Out-of-bounds Read"
       },
       "notes": [
         {
@@ -18420,7 +18432,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/125.html"
         },
         {
           "category": "external",
@@ -18980,8 +18992,8 @@
     {
       "cve": "CVE-2026-46056",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-416",
+        "name": "Use After Free"
       },
       "notes": [
         {
@@ -19004,7 +19016,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/416.html"
         },
         {
           "category": "external",
@@ -19126,8 +19138,8 @@
     {
       "cve": "CVE-2026-46065",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-416",
+        "name": "Use After Free"
       },
       "notes": [
         {
@@ -19150,7 +19162,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/416.html"
         },
         {
           "category": "external",
@@ -19272,8 +19284,8 @@
     {
       "cve": "CVE-2026-46070",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-125",
+        "name": "Out-of-bounds Read"
       },
       "notes": [
         {
@@ -19296,7 +19308,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/125.html"
         },
         {
           "category": "external",
@@ -19637,8 +19649,8 @@
     {
       "cve": "CVE-2026-46099",
       "cwe": {
-        "id": "CWE-911",
-        "name": "Improper Update of Reference Count"
+        "id": "CWE-416",
+        "name": "Use After Free"
       },
       "notes": [
         {
@@ -19661,7 +19673,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/911.html"
+          "url": "https://cwe.mitre.org/data/definitions/416.html"
         },
         {
           "category": "external",
@@ -19783,8 +19795,8 @@
     {
       "cve": "CVE-2026-46102",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-401",
+        "name": "Missing Release of Memory after Effective Lifetime"
       },
       "notes": [
         {
@@ -19807,7 +19819,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/401.html"
         },
         {
           "category": "external",
@@ -19856,8 +19868,8 @@
     {
       "cve": "CVE-2026-46107",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-667",
+        "name": "Improper Locking"
       },
       "notes": [
         {
@@ -19880,7 +19892,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/667.html"
         },
         {
           "category": "external",
@@ -20002,8 +20014,8 @@
     {
       "cve": "CVE-2026-46113",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-416",
+        "name": "Use After Free"
       },
       "notes": [
         {
@@ -20026,7 +20038,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/416.html"
         },
         {
           "category": "external",
@@ -20075,8 +20087,8 @@
     {
       "cve": "CVE-2026-46116",
       "cwe": {
-        "id": "CWE-763",
-        "name": "Release of Invalid Pointer or Reference"
+        "id": "CWE-416",
+        "name": "Use After Free"
       },
       "notes": [
         {
@@ -20099,7 +20111,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/763.html"
+          "url": "https://cwe.mitre.org/data/definitions/416.html"
         },
         {
           "category": "external",
@@ -20148,8 +20160,8 @@
     {
       "cve": "CVE-2026-46120",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-416",
+        "name": "Use After Free"
       },
       "notes": [
         {
@@ -20172,7 +20184,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/416.html"
         },
         {
           "category": "external",
@@ -20294,8 +20306,8 @@
     {
       "cve": "CVE-2026-46124",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-125",
+        "name": "Out-of-bounds Read"
       },
       "notes": [
         {
@@ -20318,7 +20330,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/125.html"
         },
         {
           "category": "external",
@@ -20367,8 +20379,8 @@
     {
       "cve": "CVE-2026-46125",
       "cwe": {
-        "id": "CWE-825",
-        "name": "Expired Pointer Dereference"
+        "id": "CWE-416",
+        "name": "Use After Free"
       },
       "notes": [
         {
@@ -20391,7 +20403,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/825.html"
+          "url": "https://cwe.mitre.org/data/definitions/416.html"
         },
         {
           "category": "external",
@@ -20586,8 +20598,8 @@
     {
       "cve": "CVE-2026-46137",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-362",
+        "name": "Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition')"
       },
       "notes": [
         {
@@ -20610,7 +20622,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/362.html"
         },
         {
           "category": "external",
@@ -20732,8 +20744,8 @@
     {
       "cve": "CVE-2026-46149",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-126",
+        "name": "Buffer Over-read"
       },
       "notes": [
         {
@@ -20756,7 +20768,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/126.html"
         },
         {
           "category": "external",
@@ -20805,8 +20817,8 @@
     {
       "cve": "CVE-2026-46150",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-863",
+        "name": "Incorrect Authorization"
       },
       "notes": [
         {
@@ -20829,7 +20841,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/863.html"
         },
         {
           "category": "external",
@@ -21462,8 +21474,8 @@
     {
       "cve": "CVE-2026-46173",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-416",
+        "name": "Use After Free"
       },
       "notes": [
         {
@@ -21486,7 +21498,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/416.html"
         },
         {
           "category": "external",
@@ -21681,8 +21693,8 @@
     {
       "cve": "CVE-2026-46185",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-125",
+        "name": "Out-of-bounds Read"
       },
       "notes": [
         {
@@ -21705,7 +21717,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/125.html"
         },
         {
           "category": "external",
@@ -22046,8 +22058,8 @@
     {
       "cve": "CVE-2026-46195",
       "cwe": {
-        "id": "CWE-787",
-        "name": "Out-of-bounds Write"
+        "id": "CWE-190",
+        "name": "Integer Overflow or Wraparound"
       },
       "notes": [
         {
@@ -22070,7 +22082,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/787.html"
+          "url": "https://cwe.mitre.org/data/definitions/190.html"
         },
         {
           "category": "external",
@@ -22192,8 +22204,8 @@
     {
       "cve": "CVE-2026-46209",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-190",
+        "name": "Integer Overflow or Wraparound"
       },
       "notes": [
         {
@@ -22216,7 +22228,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/190.html"
         },
         {
           "category": "external",
@@ -22338,8 +22350,8 @@
     {
       "cve": "CVE-2026-46227",
       "cwe": {
-        "id": "CWE-367",
-        "name": "Time-of-check Time-of-use (TOCTOU) Race Condition"
+        "id": "CWE-362",
+        "name": "Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition')"
       },
       "notes": [
         {
@@ -22362,7 +22374,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/367.html"
+          "url": "https://cwe.mitre.org/data/definitions/362.html"
         },
         {
           "category": "external",
@@ -22557,8 +22569,8 @@
     {
       "cve": "CVE-2026-46275",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-362",
+        "name": "Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition')"
       },
       "notes": [
         {
@@ -22581,7 +22593,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/362.html"
         },
         {
           "category": "external",
@@ -22776,8 +22788,8 @@
     {
       "cve": "CVE-2026-46304",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-667",
+        "name": "Improper Locking"
       },
       "notes": [
         {
@@ -22800,7 +22812,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/667.html"
         },
         {
           "category": "external",
@@ -22849,8 +22861,8 @@
     {
       "cve": "CVE-2026-46306",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-198",
+        "name": "Use of Incorrect Byte Ordering"
       },
       "notes": [
         {
@@ -22873,7 +22885,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/198.html"
         },
         {
           "category": "external",
@@ -22995,8 +23007,8 @@
     {
       "cve": "CVE-2026-46320",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-401",
+        "name": "Missing Release of Memory after Effective Lifetime"
       },
       "notes": [
         {
@@ -23019,7 +23031,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/401.html"
         },
         {
           "category": "external",
@@ -23141,8 +23153,8 @@
     {
       "cve": "CVE-2026-46322",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-401",
+        "name": "Missing Release of Memory after Effective Lifetime"
       },
       "notes": [
         {
@@ -23165,7 +23177,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/401.html"
         },
         {
           "category": "external",
@@ -23214,8 +23226,8 @@
     {
       "cve": "CVE-2026-46323",
       "cwe": {
-        "id": "CWE-123",
-        "name": "Write-what-where Condition"
+        "id": "CWE-416",
+        "name": "Use After Free"
       },
       "notes": [
         {
@@ -23238,7 +23250,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/123.html"
+          "url": "https://cwe.mitre.org/data/definitions/416.html"
         },
         {
           "category": "external",
@@ -23360,8 +23372,8 @@
     {
       "cve": "CVE-2026-52909",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-863",
+        "name": "Incorrect Authorization"
       },
       "notes": [
         {
@@ -23384,7 +23396,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/863.html"
         },
         {
           "category": "external",
@@ -23433,8 +23445,8 @@
     {
       "cve": "CVE-2026-52910",
       "cwe": {
-        "id": "CWE-364",
-        "name": "Signal Handler Race Condition"
+        "id": "CWE-416",
+        "name": "Use After Free"
       },
       "notes": [
         {
@@ -23457,7 +23469,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/364.html"
+          "url": "https://cwe.mitre.org/data/definitions/416.html"
         },
         {
           "category": "external",
@@ -23506,8 +23518,8 @@
     {
       "cve": "CVE-2026-52917",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-416",
+        "name": "Use After Free"
       },
       "notes": [
         {
@@ -23530,7 +23542,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/416.html"
         },
         {
           "category": "external",
@@ -23579,8 +23591,8 @@
     {
       "cve": "CVE-2026-52918",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-362",
+        "name": "Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition')"
       },
       "notes": [
         {
@@ -23603,7 +23615,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/362.html"
         },
         {
           "category": "external",
@@ -23798,8 +23810,8 @@
     {
       "cve": "CVE-2026-52929",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-476",
+        "name": "NULL Pointer Dereference"
       },
       "notes": [
         {
@@ -23822,7 +23834,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/476.html"
         },
         {
           "category": "external",
@@ -23944,8 +23956,8 @@
     {
       "cve": "CVE-2026-52942",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-125",
+        "name": "Out-of-bounds Read"
       },
       "notes": [
         {
@@ -23968,7 +23980,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/125.html"
         },
         {
           "category": "external",
@@ -24017,8 +24029,8 @@
     {
       "cve": "CVE-2026-52943",
       "cwe": {
-        "id": "CWE-911",
-        "name": "Improper Update of Reference Count"
+        "id": "CWE-416",
+        "name": "Use After Free"
       },
       "notes": [
         {
@@ -24041,7 +24053,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/911.html"
+          "url": "https://cwe.mitre.org/data/definitions/416.html"
         },
         {
           "category": "external",
@@ -24090,8 +24102,8 @@
     {
       "cve": "CVE-2026-52946",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-362",
+        "name": "Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition')"
       },
       "notes": [
         {
@@ -24114,7 +24126,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/362.html"
         },
         {
           "category": "external",
@@ -24163,8 +24175,8 @@
     {
       "cve": "CVE-2026-52947",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-362",
+        "name": "Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition')"
       },
       "notes": [
         {
@@ -24187,7 +24199,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/362.html"
         },
         {
           "category": "external",
@@ -24382,8 +24394,8 @@
     {
       "cve": "CVE-2026-53131",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-125",
+        "name": "Out-of-bounds Read"
       },
       "notes": [
         {
@@ -24406,7 +24418,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/125.html"
         },
         {
           "category": "external",
@@ -24455,8 +24467,8 @@
     {
       "cve": "CVE-2026-53146",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-125",
+        "name": "Out-of-bounds Read"
       },
       "notes": [
         {
@@ -24479,7 +24491,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/125.html"
         },
         {
           "category": "external",
@@ -24528,8 +24540,8 @@
     {
       "cve": "CVE-2026-53147",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-125",
+        "name": "Out-of-bounds Read"
       },
       "notes": [
         {
@@ -24552,7 +24564,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/125.html"
         },
         {
           "category": "external",
@@ -25185,8 +25197,8 @@
     {
       "cve": "CVE-2026-53184",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-476",
+        "name": "NULL Pointer Dereference"
       },
       "notes": [
         {
@@ -25209,7 +25221,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/476.html"
         },
         {
           "category": "external",
@@ -25258,8 +25270,8 @@
     {
       "cve": "CVE-2026-53192",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-362",
+        "name": "Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition')"
       },
       "notes": [
         {
@@ -25282,7 +25294,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/362.html"
         },
         {
           "category": "external",
@@ -25477,8 +25489,8 @@
     {
       "cve": "CVE-2026-53212",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-416",
+        "name": "Use After Free"
       },
       "notes": [
         {
@@ -25501,7 +25513,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/416.html"
         },
         {
           "category": "external",
@@ -25769,8 +25781,8 @@
     {
       "cve": "CVE-2026-53225",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-125",
+        "name": "Out-of-bounds Read"
       },
       "notes": [
         {
@@ -25793,7 +25805,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/125.html"
         },
         {
           "category": "external",
@@ -25915,8 +25927,8 @@
     {
       "cve": "CVE-2026-53228",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-416",
+        "name": "Use After Free"
       },
       "notes": [
         {
@@ -25939,7 +25951,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/416.html"
         },
         {
           "category": "external",
@@ -26061,8 +26073,8 @@
     {
       "cve": "CVE-2026-53239",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-362",
+        "name": "Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition')"
       },
       "notes": [
         {
@@ -26085,7 +26097,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/362.html"
         },
         {
           "category": "external",
@@ -26134,8 +26146,8 @@
     {
       "cve": "CVE-2026-53242",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-362",
+        "name": "Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition')"
       },
       "notes": [
         {
@@ -26158,7 +26170,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/362.html"
         },
         {
           "category": "external",
@@ -26353,8 +26365,8 @@
     {
       "cve": "CVE-2026-53253",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-125",
+        "name": "Out-of-bounds Read"
       },
       "notes": [
         {
@@ -26377,7 +26389,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/125.html"
         },
         {
           "category": "external",
@@ -26426,8 +26438,8 @@
     {
       "cve": "CVE-2026-53254",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-125",
+        "name": "Out-of-bounds Read"
       },
       "notes": [
         {
@@ -26450,7 +26462,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/125.html"
         },
         {
           "category": "external",
@@ -26572,8 +26584,8 @@
     {
       "cve": "CVE-2026-53256",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-416",
+        "name": "Use After Free"
       },
       "notes": [
         {
@@ -26596,7 +26608,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/416.html"
         },
         {
           "category": "external",
@@ -26791,8 +26803,8 @@
     {
       "cve": "CVE-2026-53265",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-362",
+        "name": "Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition')"
       },
       "notes": [
         {
@@ -26815,7 +26827,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/362.html"
         },
         {
           "category": "external",
@@ -26864,8 +26876,8 @@
     {
       "cve": "CVE-2026-53268",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-125",
+        "name": "Out-of-bounds Read"
       },
       "notes": [
         {
@@ -26888,7 +26900,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/125.html"
         },
         {
           "category": "external",
@@ -27010,8 +27022,8 @@
     {
       "cve": "CVE-2026-53275",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-416",
+        "name": "Use After Free"
       },
       "notes": [
         {
@@ -27034,7 +27046,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/416.html"
         },
         {
           "category": "external",
@@ -27448,8 +27460,8 @@
     {
       "cve": "CVE-2026-53356",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-1164",
+        "name": "Irrelevant Code"
       },
       "notes": [
         {
@@ -27472,7 +27484,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/1164.html"
         },
         {
           "category": "external",
@@ -27521,8 +27533,8 @@
     {
       "cve": "CVE-2026-53358",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-362",
+        "name": "Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition')"
       },
       "notes": [
         {
@@ -27545,7 +27557,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/362.html"
         },
         {
           "category": "external",
@@ -27667,8 +27679,8 @@
     {
       "cve": "CVE-2026-64560",
       "cwe": {
-        "id": "CWE-20",
-        "name": "Improper Input Validation"
+        "id": "CWE-362",
+        "name": "Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition')"
       },
       "notes": [
         {
@@ -27691,7 +27703,7 @@
         {
           "category": "external",
           "summary": "cwe.mitre.org",
-          "url": "https://cwe.mitre.org/data/definitions/20.html"
+          "url": "https://cwe.mitre.org/data/definitions/362.html"
         },
         {
           "category": "external",
@@ -27736,6 +27748,79 @@
         }
       ],
       "title": "CVE-2026-64560"
+    },
+    {
+      "cve": "CVE-2026-99362",
+      "cwe": {
+        "id": "CWE-20",
+        "name": "Improper Input Validation"
+      },
+      "notes": [
+        {
+          "category": "description",
+          "text": "In the Linux kernel, the following vulnerability has been resolved:\n\nnfsd: preflight SEQUENCE replies before accepting a slot\n\nnfsd4_sequence() narrows the reply buffer to the session's cached\nreply limit before it accepts the slot seqid. A client may negotiate\nca_maxresponsesize_cached down to NFSD_MIN_HDR_SEQ_SZ, and\nnfsd4_alloc_slot() then gives every slot a zero-length sl_data[]. A\nCOMPOUND tag can fill that narrowed buffer until it holds the\nSEQUENCE opcode but not the status word that follows.\nnfsd4_encode_operation() returns without running\nnfsd4_encode_sequence(), so cstate.data_offset stays zero. It leaves\nop->status at nfs_ok as well, so the COMPOUND is treated as having\nsucceeded.\n\nnfsd4_store_cache_entry() declines to cache a lone SEQUENCE that\nreturned an error. That test reads the status the operation\nreported, so it passes here. The copy starts at offset zero and\ntakes the whole reply, RPC and COMPOUND headers included, into the\nzero-length sl_data[]. The COMPOUND tag is copied along with it, so\nthe client picks most of the bytes written past the end of the slot:\n\n  BUG: KASAN: slab-out-of-bounds in read_bytes_from_xdr_buf+0x1bc/0x390\n  Write of size 80 at addr ffff888003a549cd by task kunit_try_catch/24\n   __asan_memcpy+0x38/0x60\n   read_bytes_from_xdr_buf+0x1bc/0x390\n   nfsd4_sequence_done+0x5b0/0x810\n   nfs4svc_encode_compoundres+0x1bf/0x240\n\nCheck that the fixed-size SEQUENCE result, plus room for a following\noperation's error status, fits the negotiated limit before narrowing\nthe buffer and consuming the slot seqid. The slot and its reply\ncache are left unchanged, as RFC 8881 Section 2.10.6.1.2 requires of\nan error returned from SEQUENCE.",
+          "title": "CVE Description"
+        }
+      ],
+      "product_status": {
+        "known_affected": [
+          "CSAFPID-0001"
+        ]
+      },
+      "references": [
+        {
+          "category": "external",
+          "summary": "www.cve.org",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2026-99362"
+        },
+        {
+          "category": "external",
+          "summary": "cwe.mitre.org",
+          "url": "https://cwe.mitre.org/data/definitions/20.html"
+        },
+        {
+          "category": "external",
+          "summary": "www.first.org",
+          "url": "https://www.first.org/cvss/calculator/3.1#CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+        }
+      ],
+      "remediations": [
+        {
+          "category": "mitigation",
+          "details": "Limit access to the interactive shell of the additional GNU/Linux subssytem to trusted personnel only.",
+          "product_ids": [
+            "CSAFPID-0001"
+          ]
+        },
+        {
+          "category": "mitigation",
+          "details": "Only build and run applications from trusted sources.",
+          "product_ids": [
+            "CSAFPID-0001"
+          ]
+        },
+        {
+          "category": "none_available",
+          "details": "Currently no fix is available",
+          "product_ids": [
+            "CSAFPID-0001"
+          ]
+        }
+      ],
+      "scores": [
+        {
+          "cvss_v3": {
+            "baseScore": 9.8,
+            "baseSeverity": "CRITICAL",
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+            "version": "3.1"
+          },
+          "products": [
+            "CSAFPID-0001"
+          ]
+        }
+      ],
+      "title": "CVE-2026-99362"
     }
   ]
 }
