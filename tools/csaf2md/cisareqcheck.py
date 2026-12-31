@@ -61,7 +61,7 @@ def validateJson(in_csaf):
                         print(CWARN+recommendation+CEND)
             has_bad_cwes = checkBadCWEs(data,cwe_status)
 
-            if can_process:
+            if can_process and not has_bad_cwes:
                 print(CGREEN+adv_id+" validated against CISA additional CSAF requirements!"+CEND)
             else:
                 with open(workingdir+os.sep+'csaf_fail_list.txt', 'a') as failed:
